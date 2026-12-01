@@ -248,9 +248,11 @@ void Cache::access(const MemRequest &req) {
   // Restore a dirty victim still waiting in the writeback queue before it drains.
   for (size_t i = 0; i < writebackQueue.size(); i++) {
     if (writebackQueue[i].addr == lineAddr) {
-      uint32_t installedSet = 0, installedWay = 0;
-      installLine(lineAddr, writebackQueue[i].line.data(), true, installedSet, installedWay);
+      // Keep the source bytes stable if installation enqueues another dirty victim.
+      const Line restored = writebackQueue[i].line;
       writebackQueue.eraseAt(i);
+      uint32_t installedSet = 0, installedWay = 0;
+      installLine(lineAddr, restored.data(), true, installedSet, installedWay);
       stats.hits++;
       performOnLine(req, installedSet, installedWay, reserveHit());
       return;

@@ -92,7 +92,6 @@ public:
 
 private:
   static constexpr uint32_t kDecodeCacheSize = 4096;
-  static constexpr uint32_t kMaxWbReady = 256;
 
   struct DecodedEntry {
     Instr instr;
@@ -166,7 +165,8 @@ private:
   std::array<PendingAgu, 16> pendingAgu{};
   uint32_t pendingAguCount = 0;
 
-  std::array<FuOp *, kMaxWbReady> wbReady{};
+  // Each live ROB entry can have at most one result waiting for writeback.
+  std::vector<FuOp *> wbReady;
   uint32_t wbReadyCount = 0;
   uint32_t wbBranchCount = 0;
   std::vector<FuOp> loadOutputs;

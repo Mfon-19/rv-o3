@@ -47,6 +47,7 @@ OoOCore::OoOCore(const SimConfig &config, MemorySystem &memSystem)
       branchUnits(config.branchCount, FuUnit("br", 1, true)),
       mulUnit("mul", config.mulLatency, config.mulPipelined),
       divUnit("div", config.divLatency, false),
+      wbReady(config.robSize),
       loadOutputs(std::bit_ceil(config.lsqSize ? config.lsqSize : 1u)),
       lsqUseWaitMask(std::bit_ceil(config.lsqSize ? config.lsqSize : 1u) <= 64),
       fetchBlockBytes(config.fetchBlockBytes()),
